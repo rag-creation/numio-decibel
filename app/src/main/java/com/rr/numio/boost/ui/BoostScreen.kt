@@ -95,6 +95,7 @@ fun BoostScreen() {
     // Each output has its own level, so reload it when headphones/Bluetooth come and go.
     var boost by remember(output, perOutput) { mutableIntStateOf(prefs.percentFor(output)) }
     var high by remember { mutableStateOf(prefs.highBoost) }
+    var afterReboot by remember { mutableStateOf(prefs.startAfterReboot) }
     var askHigh by remember { mutableStateOf(false) }
     var askLimitOff by remember { mutableStateOf(false) }
     var showSafety by remember { mutableStateOf(!prefs.safetyNoticeSeen) }
@@ -230,7 +231,7 @@ fun BoostScreen() {
             }
         }
 
-        // Output settings
+        // Settings
         Card {
             SettingSwitch(
                 title = "Separate level for each output",
@@ -254,6 +255,15 @@ fun BoostScreen() {
                 } else {
                     askLimitOff = true
                 }
+            }
+            SettingSwitch(
+                title = "Start after reboot",
+                body = "If the boost was on when the phone restarted, turn it back on at the same level.",
+                checked = afterReboot,
+                accent = accent
+            ) {
+                afterReboot = it
+                prefs.startAfterReboot = it
             }
         }
 

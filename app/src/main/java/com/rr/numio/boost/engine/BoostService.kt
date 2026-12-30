@@ -31,9 +31,13 @@ class BoostService : Service() {
     private val engine = BoostEngine { _status.value = it }
     private lateinit var prefs: BoostPrefs
 
-    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        applyGain()
+    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        // These two don't change the sound.
+        if (key != BoostPrefs.KEY_WAS_ON && key != BoostPrefs.KEY_START_AFTER_REBOOT) applyGain()
     }
+
+    /** Started by [BootReceiver]; keeps the same service type until the service stops. */
+    private var startedAtBoot = false
 
     /** Headphones plugged in or Bluetooth connected: switch to that output's level. */
     private val outputListener: (AudioOutput) -> Unit = { applyGain() }
@@ -65,9 +69,11 @@ class BoostService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            prefs.wasOn = false
             stopBoost()
             return START_NOT_STICKY
         }
+        if (intent?.action == ACTION_BOOT && !_running.value) startedAtBoot = true
         // Every startForegroundService() call must be answered with startForeground(),
         // even when the boost is already running.
         try {
@@ -75,8 +81,7 @@ class BoostService : Service() {
                 this,
                 NOTIFICATION_ID,
                 buildNotification(),
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
+                foregroundType()
             )
         } catch (e: Exception) {
             // Android refused (e.g. a background restart); stay off rather than crash.
@@ -98,8 +103,18 @@ class BoostService : Service() {
             ContextCompat.RECEIVER_EXPORTED
         )
         _running.value = true
+        prefs.wasOn = true
         refreshTile()
         return START_STICKY
+    }
+
+    /** Android 15+ refuses a mediaPlayback service started at boot, so that start uses specialUse. */
+    private fun foregroundType(): Int = when {
+        startedAtBoot && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ->
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+        else -> 0
     }
 
     private fun stopBoost() {
@@ -174,6 +189,7 @@ class BoostService : Service() {
         private const val CHANNEL_ID = "boost"
         private const val NOTIFICATION_ID = 1
         const val ACTION_STOP = "com.rr.numio.boost.STOP"
+        private const val ACTION_BOOT = "com.rr.numio.boost.BOOT"
 
         private val _running = MutableStateFlow(false)
         val running: StateFlow<Boolean> = _running
@@ -183,6 +199,12 @@ class BoostService : Service() {
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, BoostService::class.java))
+        }
+
+        fun startFromBoot(context: Context) {
+            ContextCompat.startForegroundService(
+                context, Intent(context, BoostService::class.java).setAction(ACTION_BOOT)
+            )
         }
 
         fun stop(context: Context) {

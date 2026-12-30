@@ -28,6 +28,16 @@ class BoostPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_HEADPHONE_LIMIT, true)
         set(value) = prefs.edit().putBoolean(KEY_HEADPHONE_LIMIT, value).apply()
 
+    /** Turn the boost back on after the phone restarts. Off unless the user asks for it. */
+    var startAfterReboot: Boolean
+        get() = prefs.getBoolean(KEY_START_AFTER_REBOOT, false)
+        set(value) = prefs.edit().putBoolean(KEY_START_AFTER_REBOOT, value).apply()
+
+    /** The boost was on and the user hasn't stopped it. Survives a restart. */
+    var wasOn: Boolean
+        get() = prefs.getBoolean(KEY_WAS_ON, false)
+        set(value) = prefs.edit().putBoolean(KEY_WAS_ON, value).apply()
+
     /** The one-time safety notice has been read. */
     var safetyNoticeSeen: Boolean
         get() = prefs.getBoolean(KEY_SAFETY_SEEN, false)
@@ -71,6 +81,8 @@ class BoostPrefs(context: Context) {
         const val KEY_HIGH = "high_boost"
         const val KEY_PER_OUTPUT = "per_output"
         const val KEY_HEADPHONE_LIMIT = "headphone_limit"
+        const val KEY_START_AFTER_REBOOT = "start_after_reboot"
+        const val KEY_WAS_ON = "was_on"
         const val KEY_SAFETY_SEEN = "safety_notice_seen"
 
         /** +12 dB: loud, but most phone speakers stay clean. */
