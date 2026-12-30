@@ -13,6 +13,7 @@ No ads. No tracking. No internet permission.
 - Boost up to +12 dB, or up to +24 dB with "Higher boost" (behind a warning)
 - Separate boost level for the phone speaker, wired headphones and Bluetooth, switched automatically
 - Headphone limit: +6 dB or less on headphones and Bluetooth (can be turned off, behind a warning)
+- Optional "Start after reboot": turns the boost back on if it was on before the restart (off by default)
 - Keeps working in the background, with a notification to stop it
 - Works for all apps on most phones; falls back to per-app boost in music and video players that support audio effects
 
