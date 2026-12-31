@@ -27,7 +27,10 @@ Loud sound can damage speakers and hearing. If you hear crackling, turn the boos
 
 ## Download
 
-Grab the APK from [Releases](https://github.com/rag-creation/numio-decibel/releases).
+<a href="https://f-droid.org/packages/com.rr.numio.decibel/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="80" /></a>
+
+- **F-Droid (recommended, updates automatically):** [f-droid.org/packages/com.rr.numio.decibel](https://f-droid.org/packages/com.rr.numio.decibel/)
+- **GitHub:** download the APK from [Releases](https://github.com/rag-creation/numio-decibel/releases/latest)
 
 ## Built with
 
